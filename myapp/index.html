@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Movie Store</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins',sans-serif;
+    }
+
+    body{
+      background:linear-gradient(135deg,#0f172a,#1e293b,#111827);
+      color:white;
+      min-height:100vh;
+      padding-bottom:50px;
+    }
+
+    header{
+      padding:25px;
+      text-align:center;
+      background:rgba(255,255,255,0.05);
+      backdrop-filter:blur(10px);
+      box-shadow:0 4px 10px rgba(0,0,0,0.3);
+      position:sticky;
+      top:0;
+      z-index:1000;
+    }
+
+    header h1{
+      font-size:40px;
+      color:#facc15;
+      letter-spacing:2px;
+    }
+
+    header p{
+      color:#cbd5e1;
+      margin-top:5px;
+    }
+
+    .container{
+      width:95%;
+      max-width:1400px;
+      margin:auto;
+      padding:30px 0;
+    }
+
+    .movie-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+      gap:25px;
+    }
+
+    .movie-card{
+      background:rgba(255,255,255,0.08);
+      border-radius:20px;
+      overflow:hidden;
+      transition:0.3s;
+      box-shadow:0 10px 20px rgba(0,0,0,0.3);
+      border:1px solid rgba(255,255,255,0.1);
+    }
+
+    .movie-card:hover{
+      transform:translateY(-10px) scale(1.02);
+    }
+
+    .movie-card img{
+      width:100%;
+      height:320px;
+      object-fit:cover;
+    }
+
+    .movie-content{
+      padding:18px;
+    }
+
+    .movie-content h3{
+      margin-bottom:8px;
+      color:#f8fafc;
+    }
+
+    .lang{
+      display:inline-block;
+      padding:5px 10px;
+      background:#facc15;
+      color:black;
+      border-radius:30px;
+      font-size:12px;
+      font-weight:600;
+      margin-bottom:12px;
+    }
+
+    .movie-content p{
+      font-size:14px;
+      color:#cbd5e1;
+      margin-bottom:15px;
+      min-height:60px;
+    }
+
+    button{
+      width:100%;
+      padding:12px;
+      border:none;
+      border-radius:12px;
+      background:linear-gradient(45deg,#f59e0b,#facc15);
+      color:black;
+      font-weight:700;
+      cursor:pointer;
+      transition:0.3s;
+      font-size:15px;
+    }
+
+    button:hover{
+      transform:scale(1.03);
+    }
+
+    .booking-popup{
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background:rgba(0,0,0,0.8);
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:9999;
+      padding:20px;
+    }
+
+    .popup-content{
+      background:#111827;
+      width:100%;
+      max-width:500px;
+      border-radius:20px;
+      padding:30px;
+      position:relative;
+      animation:popup 0.3s ease;
+    }
+
+    @keyframes popup{
+      from{
+        transform:scale(0.7);
+        opacity:0;
+      }
+      to{
+        transform:scale(1);
+        opacity:1;
+      }
+    }
+
+    .close-btn{
+      position:absolute;
+      right:20px;
+      top:15px;
+      font-size:28px;
+      cursor:pointer;
+      color:white;
+    }
+
+    .popup-content h2{
+      margin-bottom:20px;
+      color:#facc15;
+    }
+
+    .form-group{
+      margin-bottom:15px;
+    }
+
+    .form-group label{
+      display:block;
+      margin-bottom:6px;
+      color:#cbd5e1;
+    }
+
+    .form-group input,
+    .form-group select{
+      width:100%;
+      padding:12px;
+      border:none;
+      border-radius:10px;
+      outline:none;
+      background:#1e293b;
+      color:white;
+    }
+
+    .snacks{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .snack-item{
+      background:#1e293b;
+      padding:10px;
+      border-radius:10px;
+    }
+
+    .summary{
+      margin-top:20px;
+      background:#1e293b;
+      padding:15px;
+      border-radius:12px;
+    }
+
+    .summary h3{
+      color:#facc15;
+      margin-bottom:10px;
+    }
+
+    .success{
+      margin-top:15px;
+      background:#16a34a;
+      padding:12px;
+      border-radius:10px;
+      display:none;
+      text-align:center;
+      font-weight:600;
+    }
+
+    footer{
+      text-align:center;
+      margin-top:50px;
+      color:#94a3b8;
+    }
+
+    @media(max-width:600px){
+      header h1{
+        font-size:30px;
+      }
+
+      .movie-card img{
+        height:280px;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎬 Movie Store</h1>
+  <p>Book Your Favorite Movies With Snacks</p>
+</header>
+
+<div class="container">
+
+  <div class="movie-grid" id="movieGrid"></div>
+
+</div>
+
+<!-- Booking Popup -->
+
+<div class="booking-popup" id="popup">
+  <div class="popup-content">
+
+    <span class="close-btn" onclick="closePopup()">×</span>
+
+    <h2 id="movieTitle">Movie Booking</h2>
+
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" id="username" placeholder="Enter your name">
+    </div>
+
+    <div class="form-group">
+      <label>Select Seats</label>
+      <select id="seats">
+        <option value="1">1 Seat</option>
+        <option value="2">2 Seats</option>
+        <option value="3">3 Seats</option>
+        <option value="4">4 Seats</option>
+        <option value="5">5 Seats</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Show Time</label>
+      <select id="showtime">
+        <option>10:00 AM</option>
+        <option>1:00 PM</option>
+        <option>4:00 PM</option>
+        <option>7:00 PM</option>
+        <option>10:00 PM</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Select Snacks</label>
+
+      <div class="snacks">
+        <label class="snack-item">
+          <input type="checkbox" value="Popcorn"> 🍿 Popcorn
+        </label>
+
+        <label class="snack-item">
+          <input type="checkbox" value="Burger"> 🍔 Burger
+        </label>
+
+        <label class="snack-item">
+          <input type="checkbox" value="Pizza"> 🍕 Pizza
+        </label>
+
+        <label class="snack-item">
+          <input type="checkbox" value="Cold Drink"> 🥤 Cold Drink
+        </label>
+
+        <label class="snack-item">
+          <input type="checkbox" value="French Fries"> 🍟 Fries
+        </label>
+
+        <label class="snack-item">
+          <input type="checkbox" value="Ice Cream"> 🍨 Ice Cream
+        </label>
+      </div>
+    </div>
+
+    <button onclick="confirmBooking()">Confirm Booking</button>
+
+    <div class="summary" id="summary"></div>
+
+    <div class="success" id="successMsg">
+      ✅ Booking Successful!
+    </div>
+
+  </div>
+</div>
+
+<script>
+
+const movies = [
+  {
+    name:"Leo",
+    lang:"Tamil",
+    desc:"Action thriller starring Vijay.",
+    img:"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba"
+  },
+  {
+    name:"RRR",
+    lang:"Telugu",
+    desc:"Epic historical action drama.",
+    img:"https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c"
+  },
+  {
+    name:"KGF Chapter 2",
+    lang:"Kannada",
+    desc:"Powerful mass action entertainer.",
+    img:"https://images.unsplash.com/photo-1440404653325-ab127d49abc1"
+  },
+  {
+    name:"Jawan",
+    lang:"Hindi",
+    desc:"Action packed blockbuster.",
+    img:"https://images.unsplash.com/photo-1513106580091-1d82408b8cd6"
+  },
+  {
+    name:"Premam",
+    lang:"Malayalam",
+    desc:"Beautiful romantic drama.",
+    img:"https://images.unsplash.com/photo-1505685296765-3a2736de412f"
+  },
+  {
+    name:"Interstellar",
+    lang:"English",
+    desc:"Sci-fi space adventure.",
+    img:"https://images.unsplash.com/photo-1497032628192-86f99bcd76bc"
+  },
+  {
+    name:"Avatar",
+    lang:"English",
+    desc:"Fantasy world adventure.",
+    img:"https://images.unsplash.com/photo-1485846234645-a62644f84728"
+  },
+  {
+    name:"Vikram",
+    lang:"Tamil",
+    desc:"High-octane action thriller.",
+    img:"https://images.unsplash.com/photo-1542204165-65bf26472b9b"
+  },
+  {
+    name:"Pushpa",
+    lang:"Telugu",
+    desc:"Stylish action entertainer.",
+    img:"https://images.unsplash.com/photo-1512149177596-f817c7ef5d4c"
+  },
+  {
+    name:"Kantara",
+    lang:"Kannada",
+    desc:"Mystical village thriller.",
+    img:"https://images.unsplash.com/photo-1478720568477-152d9b164e26"
+  },
+  {
+    name:"Master",
+    lang:"Tamil",
+    desc:"College action drama.",
+    img:"https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9"
+  },
+  {
+    name:"Bahubali",
+    lang:"Telugu",
+    desc:"Epic fantasy action movie.",
+    img:"https://images.unsplash.com/photo-1524985069026-dd778a71c7b4"
+  },
+  {
+    name:"Drishyam",
+    lang:"Malayalam",
+    desc:"Thrilling family suspense.",
+    img:"https://images.unsplash.com/photo-1516280440614-37939bbacd81"
+  },
+  {
+    name:"Dangal",
+    lang:"Hindi",
+    desc:"Inspirational sports drama.",
+    img:"https://images.unsplash.com/photo-1504384308090-c894fdcc538d"
+  },
+  {
+    name:"The Dark Knight",
+    lang:"English",
+    desc:"Legendary superhero thriller.",
+    img:"https://images.unsplash.com/photo-1518933165971-611dbc9c412d"
+  },
+  {
+    name:"96",
+    lang:"Tamil",
+    desc:"Emotional romantic story.",
+    img:"https://images.unsplash.com/photo-1489515217757-5fd1be406fef"
+  },
+  {
+    name:"Sita Ramam",
+    lang:"Telugu",
+    desc:"Romantic war drama.",
+    img:"https://images.unsplash.com/photo-1519999482648-25049ddd37b1"
+  },
+  {
+    name:"Charlie",
+    lang:"Malayalam",
+    desc:"Adventure and emotional journey.",
+    img:"https://images.unsplash.com/photo-1518133835878-5a93cc3f89e5"
+  },
+  {
+    name:"K.G.F",
+    lang:"Kannada",
+    desc:"Powerful underworld story.",
+    img:"https://images.unsplash.com/photo-1519183071298-a2962be96f83"
+  },
+  {
+    name:"Inception",
+    lang:"English",
+    desc:"Mind bending sci-fi thriller.",
+    img:"https://images.unsplash.com/photo-1499364615650-ec38552f4f34"
+  }
+];
+
+const movieGrid = document.getElementById("movieGrid");
+
+movies.forEach(movie => {
+  movieGrid.innerHTML += `
+    <div class="movie-card">
+      <img src="${movie.img}" alt="${movie.name}">
+
+      <div class="movie-content">
+        <h3>${movie.name}</h3>
+
+        <span class="lang">${movie.lang}</span>
+
+        <p>${movie.desc}</p>
+
+        <button onclick="openBooking('${movie.name}')">
+          Book Now
+        </button>
+      </div>
+    </div>
+  `;
+});
+
+const popup = document.getElementById("popup");
+const movieTitle = document.getElementById("movieTitle");
+
+let selectedMovie = "";
+
+function openBooking(movie){
+  selectedMovie = movie;
+  movieTitle.innerHTML = `🎟 Booking - ${movie}`;
+  popup.style.display = "flex";
+}
+
+function closePopup(){
+  popup.style.display = "none";
+  document.getElementById("summary").innerHTML = "";
+  document.getElementById("successMsg").style.display = "none";
+}
+
+function confirmBooking(){
+
+  const username = document.getElementById("username").value;
+  const seats = document.getElementById("seats").value;
+  const showtime = document.getElementById("showtime").value;
+
+  const snackCheckboxes = document.querySelectorAll(".snacks input:checked");
+
+  let snacks = [];
+
+  snackCheckboxes.forEach(item=>{
+    snacks.push(item.value);
+  });
+
+  if(username === ""){
+    alert("Please enter your name");
+    return;
+  }
+
+  document.getElementById("summary").innerHTML = `
+    <h3>Booking Summary</h3>
+
+    <p><strong>Name:</strong> ${username}</p>
+
+    <p><strong>Movie:</strong> ${selectedMovie}</p>
+
+    <p><strong>Seats:</strong> ${seats}</p>
+
+    <p><strong>Show Time:</strong> ${showtime}</p>
+
+    <p><strong>Snacks:</strong> ${snacks.length ? snacks.join(", ") : "No Snacks Selected"}</p>
+  `;
+
+  document.getElementById("successMsg").style.display = "block";
+
+}
+
+</script>
+
+<footer>
+  © 2026 Movie Store | Designed With ❤️
+</footer>
+
+</body>
+</html>
